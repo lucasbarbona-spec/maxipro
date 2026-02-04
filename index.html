@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maxi PRO Gold v8.2 - Sistema de Gestión</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    
+    <style>
+        .active-tab { background: #2563eb !important; color: white !important; }
+        .hidden { display: none !important; }
+        .tab-content { transition: opacity 0.2s ease-in-out; }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+    <div id="loginScreen" class="fixed inset-0 bg-slate-900 z-[100] flex items-center justify-center p-4">
+        <div class="bg-white p-8 rounded-3xl shadow-2xl w-full max-w-md">
+            <h2 class="text-3xl font-black text-center mb-6 italic">MAXI<span class="text-blue-600">PRO</span></h2>
+            <form id="formLogin" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-gray-400 mb-1 uppercase text-center">Credenciales de Acceso</label>
+                    <input type="text" id="userInput" placeholder="Usuario" class="w-full p-4 border rounded-xl outline-none focus:ring-2 ring-blue-500 transition" required>
+                </div>
+                <input type="password" id="passInput" placeholder="Contraseña" class="w-full p-4 border rounded-xl outline-none focus:ring-2 ring-blue-500 transition" required>
+                <button type="submit" class="w-full bg-blue-600 text-white py-4 rounded-xl font-bold text-lg hover:bg-blue-700 transition shadow-lg shadow-blue-200">
+                    Ingresar al Sistema
+                </button>
+            </form>
+            <p class="text-center text-gray-400 text-xs mt-6 italic">Acceso restringido a personal autorizado</p>
+        </div>
+    </div>
+
+    <div id="mainApp" class="hidden">
+        <header class="bg-white shadow p-4 flex justify-between items-center sticky top-0 z-50">
+            <h1 class="text-xl font-black italic tracking-tighter">MAXI<span class="text-blue-600">PRO</span> <span class="text-xs font-normal text-gray-400">v8.2</span></h1>
+            <div class="flex items-center gap-4">
+                <div class="text-right">
+                    <span id="userNameDisplay" class="block font-bold text-blue-600 bg-blue-50 px-3 py-1 rounded-lg uppercase text-[10px]"></span>
+                </div>
+                <button onclick="location.reload()" class="bg-red-50 text-red-500 p-2 rounded-lg hover:bg-red-500 hover:text-white transition group" title="Cerrar Sesión">
+                    <i class="fas fa-power-off"></i>
+                </button>
+            </div>
+        </header>
+
+        <nav class="p-2 container mx-auto flex gap-2 overflow-x-auto mt-2">
+            <button class="tab-btn px-6 py-2 font-bold rounded-xl bg-white shadow-sm active-tab whitespace-nowrap" data-tab="dashboard">
+                <i class="fas fa-home mr-2"></i>INICIO
+            </button>
+            <button class="tab-btn px-6 py-2 font-bold rounded-xl bg-white shadow-sm whitespace-nowrap" data-tab="nueva-venta">
+                <i class="fas fa-shopping-cart mr-2"></i>VENDER (F2)
+            </button>
+            <button class="tab-btn px-6 py-2 font-bold rounded-xl bg-white shadow-sm whitespace-nowrap" data-tab="productos">
+                <i class="fas fa-boxes mr-2"></i>INVENTARIO
+            </button>
+            <button class="tab-btn px-6 py-2 font-bold rounded-xl bg-white shadow-sm admin-only whitespace-nowrap" data-tab="historial">
+                <i class="fas fa-history mr-2"></i>HISTORIAL
+            </button>
+            <button class="tab-btn px-6 py-2 font-bold rounded-xl bg-white shadow-sm admin-only whitespace-nowrap" data-tab="personal">
+                <i class="fas fa-users mr-2"></i>PERSONAL
+            </button>
+        </nav>
+
+        <main class="container mx-auto p-4">
+            <section id="dashboard" class="tab-content">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border-l-4 border-blue-600">
+                        <p class="text-xs font-bold text-gray-400 uppercase">Ventas del Día</p>
+                        <h2 id="ventasHoy" class="text-3xl font-black text-slate-800">$ 0.00</h2>
+                    </div>
+                    <div id="cardGanancia" class="bg-white p-6 rounded-2xl shadow-sm border-l-4 border-green-600 admin-only">
+                        <p class="text-xs font-bold text-gray-400 uppercase">Ganancia Neta (Hoy)</p>
+                        <h2 id="gananciaHoy" class="text-3xl font-black text-green-600">$ 0.00</h2>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border-l-4 border-red-600">
+                        <p class="text-xs font-bold text-gray-400 uppercase">Productos por Agotarse</p>
+                        <h2 id="stockBajoCount" class="text-3xl font-black text-red-600">0</h2>
+                    </div>
+                </div>
+            </section>
+
+            <section id="nueva-venta" class="tab-content hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-2 space-y-4">
+                        <div class="relative">
+                            <i class="fas fa-search absolute left-4 top-5 text-gray-400"></i>
+                            <input type="text" id="buscarVenta" class="w-full p-4 pl-12 rounded-2xl border-none shadow-sm outline-none focus:ring-2 ring-blue-500 text-lg" placeholder="Buscar por nombre o código...">
+                        </div>
+                        <div id="resultadosBusqueda" class="bg-white rounded-2xl shadow-sm overflow-hidden divide-y divide-gray-100"></div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-3xl shadow-xl flex flex-col h-[650px] border border-gray-100">
+                        <div class="flex items-center justify-between mb-4 pb-2 border-b">
+                            <h3 class="font-black text-gray-400 text-xs uppercase italic"><i class="fas fa-receipt mr-1"></i> Detalle</h3>
+                            <button id="cancelarVenta" class="text-red-400 text-xs hover:underline font-bold">Limpiar</button>
+                        </div>
+                        <div id="carrito" class="flex-grow overflow-y-auto space-y-3 pr-2"></div>
+                        <div class="pt-6 border-t mt-4">
+                            <div class="flex justify-between items-end mb-6">
+                                <span class="text-gray-400 font-bold uppercase text-xs">Total</span>
+                                <span class="text-4xl font-black text-slate-800">$ <span id="totalVenta">0.00</span></span>
+                            </div>
+                            <button id="finalizarVenta" class="w-full bg-blue-600 text-white py-5 rounded-2xl font-black text-xl hover:bg-blue-700 shadow-lg shadow-blue-200">
+                                COBRAR (F4)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="productos" class="tab-content hidden">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                    <div class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
+                        <h2 class="text-2xl font-black text-slate-800 uppercase tracking-tight">Inventario</h2>
+                        <button onclick="abrirModalProducto()" class="w-full md:w-auto bg-blue-600 text-white px-8 py-3 rounded-xl font-bold hover:bg-blue-700 admin-only">
+                            <i class="fas fa-plus mr-2"></i>Agregar Producto
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead>
+                                <tr class="text-gray-400 text-[10px] uppercase border-b">
+                                    <th class="pb-4">Producto</th>
+                                    <th class="pb-4">Precio</th>
+                                    <th class="pb-4">Stock</th>
+                                    <th class="pb-4 text-right admin-only">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaProductos" class="divide-y divide-gray-50"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="historial" class="tab-content hidden admin-only">
+                <div class="mb-4 flex flex-col md:flex-row justify-between items-center gap-4">
+                    <h2 class="text-xl font-black text-slate-800 uppercase italic">Historial de Ventas</h2>
+                    <div class="flex gap-2 w-full md:w-auto">
+                        <button onclick="exportarHistorial()" class="flex-1 bg-green-600 text-white px-4 py-2 rounded-lg font-bold text-xs hover:bg-green-700 transition">
+                            <i class="fas fa-file-excel mr-2"></i>EXPORTAR CSV
+                        </button>
+                        <button onclick="reiniciarHistorial()" class="flex-1 bg-red-100 text-red-600 px-4 py-2 rounded-lg font-bold text-xs hover:bg-red-200 transition">
+                            <i class="fas fa-trash-alt mr-2"></i>REINICIAR
+                        </button>
+                    </div>
+                </div>
+                <div id="listaVentas" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </section>
+
+            <section id="personal" class="tab-content hidden admin-only">
+                <div class="max-w-xl mx-auto bg-white p-8 rounded-3xl shadow-sm border border-gray-100">
+                    <h2 class="text-xl font-black text-slate-800 mb-6 uppercase">Personal</h2>
+                    <form id="formNuevoUsuario" class="space-y-4 mb-10 p-4 bg-gray-50 rounded-2xl border border-dashed border-gray-200">
+                        <div class="grid grid-cols-2 gap-4">
+                            <input type="text" id="nu-user" placeholder="Usuario" class="p-3 rounded-xl shadow-sm" required>
+                            <input type="password" id="nu-pass" placeholder="Clave" class="p-3 rounded-xl shadow-sm" required>
+                        </div>
+                        <select id="nu-role" class="w-full p-3 rounded-xl shadow-sm">
+                            <option value="empleado">Empleado</option>
+                            <option value="admin">Administrador</option>
+                        </select>
+                        <button type="submit" class="w-full bg-green-600 text-white py-3 rounded-xl font-bold">Registrar</button>
+                    </form>
+                    <div id="listaUsuarios" class="divide-y divide-gray-100"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="db.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
